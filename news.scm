@@ -6,6 +6,13 @@
 (channel-news
   (version 0)
 
+  (entry (commit "41ea39c7e98476263ce81588b7a819d57a12d5fb")
+    (title (en "The GitHub Actions runner joins the channel"))
+    (body (en "The github-runner package is now in the channel. It installs
+the GitHub Actions self-hosted runner, patched to run natively on Guix System
+with no FHS container. Run guix pull, then guix install github-runner. See
+'man github-runner-config' and 'info github-runner' to set it up.")))
+
   (entry (commit "680c8a6b57e9ca95bbe3b45606231fb9c2a1e7cd")
     (title (en "Two Nerd Fonts join the channel"))
     (body (en "Victor Mono Nerd Font and Hack Nerd Font are now in the
