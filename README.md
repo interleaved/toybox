@@ -69,6 +69,12 @@ Reconfigure the system to apply it:
 sudo guix system reconfigure /etc/system.scm
 ```
 
+Reconfigure does not restart the running Guix daemon. Restart it so the new substitute server takes effect:
+
+```
+sudo herd restart guix-daemon
+```
+
 ### On a foreign distribution
 
 Authorize the signing key as root. Guix refuses a substitute from an unknown

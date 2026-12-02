@@ -1,0 +1,137 @@
+\input texinfo
+@c -*-texinfo-*-
+@setfilename github-runner.info
+@documentencoding UTF-8
+@settitle GitHub Runner for Guix
+
+@dircategory Software development
+@direntry
+* github-runner: (github-runner).  GitHub Actions self-hosted runner on Guix.
+@end direntry
+
+@titlepage
+@title GitHub Runner for Guix
+@end titlepage
+
+@contents
+
+@node Top
+@top GitHub Runner for Guix
+
+This package installs the GitHub Actions self-hosted runner from the upstream
+prebuilt release, patched to run natively on Guix System without an FHS
+container.  Two commands drive it, and a few environment variables place its
+state.
+
+@menu
+* Overview::            What the package installs.
+* Commands::            github-runner-config and github-runner-run.
+* Environment::         Variables that place the runner state.
+* Files::               What the runner writes, and where.
+* Multiple runners::    Several runners under one account.
+* Examples::            Register and run.
+@end menu
+
+@node Overview
+@chapter Overview
+
+The runner is a .NET program.  The package points its bundled binaries at Guix
+libraries and replaces the bundled Node.js with Guix node, so the runner loads
+natively.  The runner self-update is disabled, because a self-update cannot
+overwrite the read-only store.  A disabled-update runner must move to a new
+release within 30 days, or GitHub stops queuing its jobs.
+
+The runner resolves its own root from the real path of its binaries and writes
+its state there.  So each command first copies the binaries into a writable
+runner root, then runs the upstream script from that root.
+
+@node Commands
+@chapter Commands
+
+@table @command
+@item github-runner-config
+Register a runner.  Options pass through to the upstream @command{config.sh}, so
+@option{--url} and @option{--token} register against a repository.  The command
+adds @option{--work} and @option{--disableupdate} unless you pass them.
+
+@item github-runner-run
+Run a configured runner.  Options pass through to the upstream @command{run.sh}.
+Register the runner first with @command{github-runner-config}.
+@end table
+
+@node Environment
+@chapter Environment
+
+A variable that is already set wins over the default.  So an explicit
+@env{RUNNER_ROOT} overrides the directory that @env{GITHUB_RUNNER_INSTANCE}
+selects.
+
+@table @env
+@item GITHUB_RUNNER_INSTANCE
+Namespace the runner directories, so one account runs several runners.  An empty
+value keeps the plain directories.  @xref{Multiple runners}.
+
+@item RUNNER_ROOT
+The writable runner root.  Default:
+@file{$XDG_STATE_HOME/[INSTANCE-]github-runner}.
+
+@item RUNNER_WORKDIR
+The job workspace.  Default:
+@file{$XDG_DATA_HOME/[INSTANCE-]github-runner/work}.
+
+@item RUNNER_TOOL_CACHE
+The tool cache.  Default:
+@file{$XDG_CACHE_HOME/[INSTANCE-]github-runner/tools}.
+
+@item RUNNER_TEMP
+The temporary directory.  Default:
+@file{$XDG_CACHE_HOME/[INSTANCE-]github-runner/temp}.
+@end table
+
+@node Files
+@chapter Files
+
+The runner writes its state into the runner root.
+
+@table @file
+@item <runner root>/.runner
+The runner registration.
+
+@item <runner root>/.credentials
+The runner credential, readable only by its user.
+
+@item <runner root>/_diag
+The runner logs.
+@end table
+
+@node Multiple runners
+@chapter Multiple runners
+
+Set @env{GITHUB_RUNNER_INSTANCE} to a distinct value for each runner, so one
+account runs several runners side by side.  Each value gives the runner its own
+root, workspace, tool cache, and temporary directory.  Use the same value when
+you register a runner and when you run it.
+
+@node Examples
+@chapter Examples
+
+Register a runner against a repository:
+
+@example
+github-runner-config --url https://github.com/OWNER/REPO --token TOKEN
+@end example
+
+Run it:
+
+@example
+github-runner-run
+@end example
+
+Register and run a second runner under the same account:
+
+@example
+GITHUB_RUNNER_INSTANCE=ci2 github-runner-config --url ... --token ...
+GITHUB_RUNNER_INSTANCE=ci2 github-runner-run
+@end example
+
+@bye

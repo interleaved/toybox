@@ -1,0 +1,61 @@
+.TH GITHUB-RUNNER-CONFIG 1 2026-12-01 interleaved "GitHub Runner for Guix"
+.SH NAME
+github\-runner\-config \- register a GitHub Actions self\-hosted runner on Guix
+.SH SYNOPSIS
+.B github\-runner\-config
+[\fICONFIG.SH OPTIONS\fR]
+.SH DESCRIPTION
+Register a GitHub Actions self\-hosted runner.
+The command populates a writable runner root with the runner binaries, then runs
+the upstream \fBconfig.sh\fR there.
+It adds \fB\-\-work\fR and \fB\-\-disableupdate\fR unless you pass them, because a
+self\-update cannot overwrite the read\-only store.
+All other options pass through to \fBconfig.sh\fR, so \fB\-\-url\fR and \fB\-\-token\fR
+register against a repository.
+.SH ENVIRONMENT
+.TP
+.B GITHUB_RUNNER_INSTANCE
+Namespace the runner directories, so one account runs several runners.
+An empty value keeps the plain directories.
+.TP
+.B RUNNER_ROOT
+The writable runner root.
+Default: \fB$XDG_STATE_HOME/[INSTANCE\-]github\-runner\fR.
+.TP
+.B RUNNER_WORKDIR
+The job workspace.
+Default: \fB$XDG_DATA_HOME/[INSTANCE\-]github\-runner/work\fR.
+.TP
+.B RUNNER_TOOL_CACHE
+The tool cache.
+Default: \fB$XDG_CACHE_HOME/[INSTANCE\-]github\-runner/tools\fR.
+.TP
+.B RUNNER_TEMP
+The temporary directory.
+Default: \fB$XDG_CACHE_HOME/[INSTANCE\-]github\-runner/temp\fR.
+.SH FILES
+.TP
+.I <runner root>/.runner
+The runner registration.
+.TP
+.I <runner root>/.credentials
+The runner credential, readable only by its user.
+.SH EXAMPLES
+Register a runner against a repository:
+.PP
+.RS
+.nf
+github\-runner\-config \-\-url https://github.com/OWNER/REPO \-\-token TOKEN
+.fi
+.RE
+.PP
+Register a second runner under the same account:
+.PP
+.RS
+.nf
+GITHUB_RUNNER_INSTANCE=ci2 github\-runner\-config \-\-url ... \-\-token ...
+.fi
+.RE
+.SH SEE ALSO
+.BR github\-runner\-run (1),
+and the \fBgithub\-runner\fR Info manual.
