@@ -26,12 +26,12 @@
 (define %engram-commit "1452114a71f10145e37c9f274fd26187ce592a49")
 (define %engram-commit-count "116")
 
-;; Read the sibling lock.  Each entry is (group artifact version file hash).
-;; Resolve the lock on the module load path, so it is found under both
-;; -L modules and guix pull.  See github-runner.scm for the same pattern.
+;; Read the lock from the package's aux subdirectory.  Each entry is
+;; (group artifact version file hash).  Resolve it on the module load path, so it
+;; is found under both -L modules and guix pull.  See github-runner.scm.
 (define %engram-deps
   (call-with-input-file
-      (search-path %load-path "interleaved/packages/engram-deps.lock")
+      (search-path %load-path "interleaved/packages/engram/engram-deps.lock")
     read))
 
 (define (dep->union-entry entry)
