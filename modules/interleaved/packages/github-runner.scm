@@ -50,6 +50,9 @@
        (sha256
         (base32 "0h3w2j886mfmyi2c55smdixyjams18pp6lh8929n3b3v602g5sxs"))))
     (build-system gnu-build-system)
+    ;; The release asset is actions-runner-linux-x64-<version>.tar.gz, so name it
+    ;; for the GitHub updater.  guix refresh then tracks the actions/runner repo.
+    (properties '((upstream-name . "actions-runner-linux-x64")))
     (supported-systems '("x86_64-linux"))
     (inputs
      `(("glibc" ,glibc)

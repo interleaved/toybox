@@ -1,0 +1,15 @@
+;; Relock sidecar for the engram package.  The refresh-packages workflow runs the
+;; JVM relock path for a module that has this file, instead of guix refresh -u.
+;; ci/relock-clojure.sh reads these fields.  See .scratch/refresh/issues/05 and
+;; docs/adr/0014.
+;;
+;;   url      the upstream git repository, which the release tag names the version
+;;   tool     the build tool, clojure or leiningen
+;;   lock     the sibling deps lock this module vendors
+;;   prepare  the extra flags for each -P capture pass, beside the project deps
+;;   count?   whether the version's last segment is the commit count the build pins
+((url . "https://github.com/crinklywrappr/engram")
+ (tool . clojure)
+ (lock . "engram-deps.lock")
+ (prepare "-M:test" "-T:build")
+ (count? . #t))

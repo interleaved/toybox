@@ -21,6 +21,9 @@
        (sha256
         (base32 "1v8ma9aqxf7a7my51ly5wv0lclb9yp6bpvdp2hiqcd8qj9bjdif6"))))
     (build-system font-build-system)
+    ;; The nerd-fonts release asset is VictorMono.tar.xz, so name it for the
+    ;; GitHub updater.  guix refresh then tracks the ryanoasis/nerd-fonts repo.
+    (properties '((upstream-name . "VictorMono")))
     (synopsis "Victor Mono patched with Nerd Fonts glyphs")
     (description
      "Victor Mono is a monospace font with semi-connected cursive italics and
@@ -44,6 +47,9 @@ sets.  The icons let the font show status symbols in terminals and editors.")
        (sha256
         (base32 "0g4w3lak2pcpbdrv5l2zmwka5y5lharz23ql40ajdqhh5r3qklyd"))))
     (build-system font-build-system)
+    ;; The nerd-fonts release asset is Hack.tar.xz, so name it for the GitHub
+    ;; updater.  guix refresh then tracks the ryanoasis/nerd-fonts repo.
+    (properties '((upstream-name . "Hack")))
     (synopsis "Hack patched with Nerd Fonts glyphs")
     (description
      "Hack is a monospace font for source code, built on the DejaVu and
