@@ -6,6 +6,13 @@
 (channel-news
   (version 0)
 
+  (entry (commit "ddc77bfa383da91a72d34e036038d3c4265ac696")
+    (title (en "The engram memory server joins the channel"))
+    (body (en "The engram package is now in the channel. engram is a
+self-hosted memory server for Claude, which stores facts on a box you own. It
+runs on the JVM from a vendored dependency lock. Run guix pull, then
+guix install engram, and start it with the engram command.")))
+
   (entry (commit "41ea39c7e98476263ce81588b7a819d57a12d5fb")
     (title (en "The GitHub Actions runner joins the channel"))
     (body (en "The github-runner package is now in the channel. It installs
