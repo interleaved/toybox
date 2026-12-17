@@ -19,12 +19,12 @@
 ;; into an offline Maven repository.  The build drives the project's own build.clj
 ;; against that repository on OpenJDK 21.  See docs/adr/0014 and the engram ticket.
 
-(define %engram-version "1.0.116")
+(define %engram-version "1.0.121")
 ;; The release workflow tags the release commit v<version>, so the tag names the
 ;; version.  build.clj derives the version from git-count-revs, which needs a
 ;; .git directory the git checkout drops.  So the build substitutes this count.
-(define %engram-commit "1452114a71f10145e37c9f274fd26187ce592a49")
-(define %engram-commit-count "116")
+(define %engram-commit "1c4457a1bcb38bd629fec0977ddb7101096a154d")
+(define %engram-commit-count "121")
 
 ;; Read the lock from the package's aux subdirectory.  Each entry is
 ;; (group artifact version file hash).  Resolve it on the module load path, so it
@@ -79,7 +79,7 @@
              (commit %engram-commit)))
        (file-name (string-append "engram-" version "-checkout"))
        (sha256
-        (base32 "01dz4qch6bwbmmax8ap1px28qhwrxnl4gy92wj3kmybz15iv8d76"))))
+        (base32 "0f0h6kh9zjil3mjd3abflqkv2jd6rrjb12rnxfypd1cyj0vhz5mg"))))
     (build-system gnu-build-system)
     (supported-systems '("x86_64-linux"))
     (inputs
