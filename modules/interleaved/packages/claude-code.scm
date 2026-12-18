@@ -23,8 +23,6 @@
 ;; interpreter alone is safe.  So the package patches nothing, and the wrapper runs
 ;; the binary through Guix's loader, which keeps Anthropic's binary byte-identical.
 
-(define %claude-code-version "2.1.351")
-
 ;; Claude Code is proprietary.  (guix licenses) ships only free licenses, so name
 ;; Anthropic's commercial terms with the raw license constructor.
 (define %anthropic-license
@@ -35,18 +33,21 @@
 (define-public claude-code
   (package
     (name "claude-code")
-    (version %claude-code-version)
+    ;; Keep the version an inline literal.  guix refresh -u rewrites it in place,
+    ;; and update-package-source only edits inside the package form, so a define
+    ;; variable outside this form would be unreachable.  See docs/adr/0016.
+    (version "2.1.352")
     (source
      (origin
        (method url-fetch)
        ;; The release host serves a zstd-compressed binary per platform.  The
-       ;; refresh reads this version and hash from the host's release manifest.
-       ;; See .scratch/refresh/issues/06.
+       ;; claude-code guix updater bumps this version, and guix refresh refetches
+       ;; the hash.  See modules/guix/import/claude-code.scm and refresh ticket 06.
        (uri (string-append "https://downloads.claude.ai/claude-code-releases/"
                            version "/linux-x64/claude.zst"))
        (file-name (string-append "claude-code-" version ".zst"))
        (sha256
-        (base32 "1n0ysh8djz3hh5ydfs5nbvb5qqhbbl9s3nrlm4dydvlpwikaczxx"))))
+        (base32 "1nxmkrqhbw45429ccbpniwhw3734qplv31lhhl45iyazjcyr22rh"))))
     (build-system gnu-build-system)
     (supported-systems '("x86_64-linux"))
     (inputs

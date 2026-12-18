@@ -40,7 +40,7 @@
 (define-public github-runner
   (package
     (name "github-runner")
-    (version "2.338.2")
+    (version "2.339.1")
     (source
      (origin
        (method url-fetch)
@@ -48,7 +48,7 @@
                            version "/actions-runner-linux-x64-" version ".tar.gz"))
        (file-name (string-append "actions-runner-linux-x64-" version ".tar.gz"))
        (sha256
-        (base32 "0h3w2j886mfmyi2c55smdixyjams18pp6lh8929n3b3v602g5sxs"))))
+        (base32 "07x1ggqgfzz5ggbwc1yjgzsviyh4zk1gwmwxmwn3sij3kw2i1y2l"))))
     (build-system gnu-build-system)
     ;; The release asset is actions-runner-linux-x64-<version>.tar.gz, so name it
     ;; for the GitHub updater.  guix refresh then tracks the actions/runner repo.
