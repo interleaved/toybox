@@ -6,6 +6,14 @@
 (channel-news
   (version 0)
 
+  (entry (commit "0dbecf770a649fe021d662d2c4304172b4d662c1")
+    (title (en "Claude Code joins the channel"))
+    (body (en "The claude-code package is now in the channel. Claude Code is
+Anthropic's command line coding tool. It is proprietary, so the channel ships no
+prebuilt binary for it, and guix builds it on your own machine from Anthropic's
+release. Run guix pull, then guix install claude-code, and start it with the
+claude command.")))
+
   (entry (commit "ddc77bfa383da91a72d34e036038d3c4265ac696")
     (title (en "The engram memory server joins the channel"))
     (body (en "The engram package is now in the channel. engram is a
