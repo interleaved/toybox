@@ -6,6 +6,14 @@
 (channel-news
   (version 0)
 
+  (entry (commit "8d254798cf4fa1ba897391f0398aaa1b4ac19e07")
+    (title (en "AdGuard Home joins the channel"))
+    (body (en "The adguard-home package is now in the channel. AdGuard Home is a
+network-wide DNS server that blocks ads and trackers. The channel installs the
+upstream prebuilt static binary, which runs on Guix System with no patching. It
+builds for x86_64 and aarch64. Run guix pull, then guix install adguard-home, and
+start it with the adguard-home command.")))
+
   (entry (commit "0dbecf770a649fe021d662d2c4304172b4d662c1")
     (title (en "Claude Code joins the channel"))
     (body (en "The claude-code package is now in the channel. Claude Code is
