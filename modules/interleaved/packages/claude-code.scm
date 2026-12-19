@@ -36,7 +36,7 @@
     ;; Keep the version an inline literal.  guix refresh -u rewrites it in place,
     ;; and update-package-source only edits inside the package form, so a define
     ;; variable outside this form would be unreachable.  See docs/adr/0016.
-    (version "2.1.352")
+    (version "2.1.353")
     (source
      (origin
        (method url-fetch)
@@ -47,7 +47,7 @@
                            version "/linux-x64/claude.zst"))
        (file-name (string-append "claude-code-" version ".zst"))
        (sha256
-        (base32 "1nxmkrqhbw45429ccbpniwhw3734qplv31lhhl45iyazjcyr22rh"))))
+        (base32 "1chvavxc86zwpkdvxycq4awsf69hiygvp8inihhpaa1nrfnarhwm"))))
     (build-system gnu-build-system)
     (supported-systems '("x86_64-linux"))
     (inputs
