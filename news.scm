@@ -6,6 +6,15 @@
 (channel-news
   (version 0)
 
+  (entry (commit "17864ba930c8ba382df65c3318b78eba4ac23048")
+    (title (en "Datalevin joins the channel"))
+    (body (en "The datalevin package is now in the channel. Datalevin is a simple
+durable Datalog database. The channel ships every version from 1.0.0, each from
+the upstream prebuilt artifacts, so you select one with datalevin@VERSION and a
+plain datalevin resolves to the newest. The dtlv command runs the native binary
+for a fast command and the jar for the server. Run guix pull, then
+guix install datalevin, and start it with the dtlv command.")))
+
   (entry (commit "8d254798cf4fa1ba897391f0398aaa1b4ac19e07")
     (title (en "AdGuard Home joins the channel"))
     (body (en "The adguard-home package is now in the channel. AdGuard Home is a
