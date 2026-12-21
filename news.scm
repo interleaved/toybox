@@ -6,6 +6,15 @@
 (channel-news
   (version 0)
 
+  (entry (commit "87fb00b6c0a17e42a83519fe739bcb70e47120fb")
+    (title (en "VictoriaLogs joins the channel"))
+    (body (en "The victoria-logs package is now in the channel. VictoriaLogs is a
+log database with an embedded query UI. The channel installs the upstream prebuilt
+static binary, which runs on Guix System with no patching. It builds for x86_64 and
+aarch64. The vmutils and vlutils packages ship alongside it, for the vmauth gate and
+the command-line tools. Run guix pull, then guix install victoria-logs, and start it
+with the victoria-logs command.")))
+
   (entry (commit "17864ba930c8ba382df65c3318b78eba4ac23048")
     (title (en "Datalevin joins the channel"))
     (body (en "The datalevin package is now in the channel. Datalevin is a simple
