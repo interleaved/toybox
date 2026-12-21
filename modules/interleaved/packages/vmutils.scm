@@ -14,7 +14,7 @@
 ;; patchelf and no wrapper.  See .scratch/logging/issues/02a, and 02c for the
 ;; refresh.
 
-(define %version "1.158.0")
+(define %version "1.159.0")
 
 ;; Each supported system maps to its release asset arch and its sha256.  Carry
 ;; both in a system-keyed alist, selected by a helper, the adguard-home idiom.
@@ -24,8 +24,8 @@
 ;; built natively.  A --system build from another arch does not re-pick the
 ;; source, so aarch64 is built on an aarch64 host, not cross-emulated from x86_64.
 (define %releases
-  '(("x86_64-linux"  "amd64" "0d2k1fajzndpcfx8a9w0i108d7qxbf7dapsvrq6zh7hv07qa59qx")
-    ("aarch64-linux" "arm64" "0whbb4f4ihqp2d2qhfcsrizdhinlxxwfwygrmijdmrx12g69gwzp")))
+  '(("x86_64-linux"  "amd64" "0nvir19c0kn1qrdl1irdkvv91mjivk492hjfd9i9ysrkp22n5971")
+    ("aarch64-linux" "arm64" "05kbyb6j3fa6qslx0sljfi1mjxzvnb7j3yn3sphwixaqb26i0k1i")))
 
 ;; Return the (system arch hash) row for SYSTEM, or the first row as a well-formed
 ;; default on an unsupported system.  supported-systems gates the real build, so
