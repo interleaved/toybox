@@ -6,6 +6,14 @@
 (channel-news
   (version 0)
 
+  (entry (commit "9c45498d78152ecd2cedbdbcb185e2a046ea9cdf")
+    (title (en "Mango joins the channel"))
+    (body (en "The mango package is now in the channel. Mango is a self-hosted
+manga reader that runs Mihon extensions. The channel installs the upstream prebuilt
+server binary, run through the Guix loader, and it builds for x86_64 and aarch64. It
+ships the extension host jars and an OpenJDK runtime, so extensions run with no extra
+setup. Run guix pull, then guix install mango, and start it with the mango command.")))
+
   (entry (commit "87fb00b6c0a17e42a83519fe739bcb70e47120fb")
     (title (en "VictoriaLogs joins the channel"))
     (body (en "The victoria-logs package is now in the channel. VictoriaLogs is a
