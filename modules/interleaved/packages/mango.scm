@@ -18,7 +18,7 @@
 ;; the extension host as jars, which a JVM runs, so the package carries openjdk and
 ;; points MANGO_JAVA and MANGO_HOST_DIR into the store.  See .scratch/mango/issues/02.
 
-(define %version "1.6.1")
+(define %version "1.8.1")
 
 ;; Each supported system maps to its release asset arch and its sha256.  The asset
 ;; name carries the arch as the Guix system arch itself, so the suffix is x86_64 or
@@ -26,8 +26,8 @@
 ;; refresh-ready.  The origin reads (%current-system), the build host's system, so
 ;; each arch is built natively, not cross-emulated.
 (define %releases
-  '(("x86_64-linux"  "x86_64"  "0jpdk7rpfivk3lf1r31chrczkk5slh3f88bwdfqwfb77a1ypy591")
-    ("aarch64-linux" "aarch64" "14mqq7lsql5k4d6j5qgzh8l829lm611492vmyzrgl373hgn5lrf1")))
+  '(("x86_64-linux"  "x86_64"  "02dkc8vm3642sdj0scl44wdq4lk4xi73rlxx1gx9939s91qasl8k")
+    ("aarch64-linux" "aarch64" "1s4d6zclv79w2mh08cxc6zfl8md58hcfhx1zszy4sbr6jdc3fbyp")))
 
 ;; Return the (system arch hash) row for SYSTEM, or the first row as a well-formed
 ;; default on an unsupported system.  supported-systems gates the real build, so
@@ -48,6 +48,14 @@
   (if (string-prefix? "aarch64" system)
       "ld-linux-aarch64.so.1"
       "ld-linux-x86-64.so.2"))
+
+;; Package source files, in a subdirectory beside this module, found on the module
+;; load path so they resolve under both -L modules and guix pull.  See docs/adr/0019.
+(define (package-file name)
+  (local-file (search-path %load-path
+                           (string-append "interleaved/packages/mango/" name))))
+
+(define %mango-wrapper (package-file "mango-wrapper.sh"))
 
 (define-public mango
   (package
@@ -102,7 +110,8 @@
                      (gcc:lib (assoc-ref inputs "gcc"))
                      (jdk     (assoc-ref inputs "openjdk"))
                      (bash    (assoc-ref inputs "bash-minimal"))
-                     (libpath (string-append glibc "/lib:" gcc:lib "/lib")))
+                     (libpath (string-append glibc "/lib:" gcc:lib "/lib"))
+                     (wrapper (string-append bin "/mango")))
                 (mkdir-p libexec)
                 (mkdir-p hostdir)
                 (copy-file "mango" binary)
@@ -111,16 +120,20 @@
                             (install-file (string-append "host/" jar) hostdir))
                           '("runtime.jar" "bcprov.jar" "mango-host.jar"))
                 (mkdir-p bin)
-                (call-with-output-file (string-append bin "/mango")
-                  (lambda (p)
-                    (format p "#!~a/bin/sh~%set -eu~%" bash)
-                    (format p "export MANGO_JAVA=\"~a/bin/java\"~%" jdk)
-                    (format p "export MANGO_HOST_DIR=\"~a\"~%" hostdir)
-                    (format p "exec \"~a/lib/~a\" \\~%"
-                            glibc #$(loader-name (%current-system)))
-                    (format p "  --library-path \"~a\" \\~%" libpath)
-                    (format p "  --argv0 mango \"~a\" \"$@\"~%" binary)))
-                (chmod (string-append bin "/mango") #o555)))))))
+                ;; Install the mango wrapper from its own shell file, then patch
+                ;; the store paths into it.  The wrapper logic and its notes live
+                ;; in mango-wrapper.sh, not here.  See docs/adr/0019.
+                (copy-file #$%mango-wrapper wrapper)
+                (make-file-writable wrapper)
+                (substitute* wrapper
+                  (("@BASH@") bash)
+                  (("@JDK@") jdk)
+                  (("@HOSTDIR@") hostdir)
+                  (("@GLIBC@") glibc)
+                  (("@LOADER@") #$(loader-name (%current-system)))
+                  (("@LIBPATH@") libpath)
+                  (("@BINARY@") binary))
+                (chmod wrapper #o555)))))))
     (inputs
      (list glibc `(,gcc "lib") openjdk21 bash-minimal))
     (synopsis "Self-hosted manga reader that runs Mihon extensions")

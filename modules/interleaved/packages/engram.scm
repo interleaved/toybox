@@ -67,6 +67,12 @@
     (sha256
      (base32 "17i8kn359qq016rg8gnq8b4s35y2pf6n0zcfkv5g8d69s7wmshrx"))))
 
+;; The engram wrapper, a shell file in the package's aux subdirectory, resolved on
+;; the module load path like the lock above.  See docs/adr/0019.
+(define %engram-wrapper
+  (local-file (search-path %load-path
+                           "interleaved/packages/engram/engram-wrapper.sh")))
+
 (define-public engram
   (package
     (name "engram")
@@ -173,23 +179,23 @@
                                               inputs "/lib/libgomp.so.1"))
                                     (dirname (search-input-file
                                               inputs "/lib/libz.so.1")))
-                              ":")))
+                              ":"))
+                     (wrapper (string-append bin "/engram")))
                 (install-file (string-append "target/engram-" #$%engram-version
                                              "-standalone.jar")
                               lib)
                 (mkdir-p bin)
-                (call-with-output-file (string-append bin "/engram")
-                  (lambda (port)
-                    (format port "#!~a
-export LD_LIBRARY_PATH=\"~a${LD_LIBRARY_PATH:+:}$LD_LIBRARY_PATH\"
-exec \"~a\" \\
-  --add-opens=java.base/java.nio=ALL-UNNAMED \\
-  --add-opens=java.base/sun.nio.ch=ALL-UNNAMED \\
-  $ENGRAM_JAVA_OPTS \\
-  -jar \"~a\" \"$@\"
-"
-                            bash ldpath java jar)))
-                (chmod (string-append bin "/engram") #o555)))))))
+                ;; Install the engram wrapper from its own shell file, then patch
+                ;; the store paths into it.  The wrapper logic lives in
+                ;; engram-wrapper.sh, not here.  See docs/adr/0019.
+                (copy-file #$%engram-wrapper wrapper)
+                (make-file-writable wrapper)
+                (substitute* wrapper
+                  (("@BASH@") bash)
+                  (("@LDPATH@") ldpath)
+                  (("@JAVA@") java)
+                  (("@JAR@") jar))
+                (chmod wrapper #o555)))))))
     (synopsis "Self-hosted memory server for Claude")
     (description
      "engram is a self-hosted memory server.  It stores atomic facts tagged with

@@ -12,7 +12,7 @@
 ;; wrapper.  See adguard-home ticket 01, and the refresh follow-up for how the two
 ;; per-arch hashes update.
 
-(define %version "1.0.2")
+(define %version "1.0.3")
 
 ;; Each supported system maps to its release asset arch and its sha256.  Carry
 ;; both in a system-keyed alist, selected by a helper, the bootstrap.scm idiom.
@@ -23,8 +23,8 @@
 ;; --system build from another arch does not re-pick the source, so aarch64 is
 ;; built on an aarch64 host, not cross-emulated from x86_64.
 (define %releases
-  '(("x86_64-linux"  "amd64" "0b7c9wqk80gjkwzy13prfym629wwfxp3qbkm5bqqbgxxxq1j69v5")
-    ("aarch64-linux" "arm64" "0d88x9iwfq2gp9gqnbbd62q6bw6jcb7vxc4q1faw4v7n1s58q7c1")))
+  '(("x86_64-linux"  "amd64" "0bmxr8ndcfr4d0cqyq8i4rvsjmkng9dc1q8zxjmph4ai1x49kid0")
+    ("aarch64-linux" "arm64" "0igfikvjsvdzqjcw94gz0c5dmbbbkvgx8wx1disb3mpl6p9c1k47")))
 
 ;; Return the (system arch hash) row for SYSTEM, or the first row as a well-formed
 ;; default on an unsupported system.  supported-systems gates the real build, so

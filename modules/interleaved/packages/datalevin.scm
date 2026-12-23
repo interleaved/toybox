@@ -23,6 +23,14 @@
 (define %download-base
   "https://github.com/datalevin/datalevin/releases/download")
 
+;; Package source files, in a subdirectory beside this module, found on the module
+;; load path so they resolve under both -L modules and guix pull.  See docs/adr/0019.
+(define (package-file name)
+  (local-file (search-path %load-path
+                           (string-append "interleaved/packages/datalevin/" name))))
+
+(define %dtlv-wrapper (package-file "dtlv-wrapper.sh"))
+
 (define (make-datalevin version jar-hash native)
   "Return a datalevin package at VERSION.  JAR-HASH is the standalone jar's
 nix-base32 sha256.  NATIVE is a list of (system asset-name nix-base32) rows, or the
@@ -34,11 +42,6 @@ native binary."
          (loader (if (string-prefix? "aarch64" sys)
                      "ld-linux-aarch64.so.1"
                      "ld-linux-x86-64.so.2"))
-         ;; The x86_64 native image needs x86-64-v3 (AVX2).  On a host that lacks
-         ;; it, the wrapper falls back to the jar.  aarch64 needs no such guard.
-         (native-check (if (string-prefix? "aarch64" sys)
-                           ":"
-                           "grep -qw avx2 /proc/cpuinfo 2>/dev/null"))
          (native-origin
           (and row
                (origin
@@ -93,7 +96,8 @@ native binary."
                        (jdk       (assoc-ref inputs "openjdk"))
                        (bash      (assoc-ref inputs "bash-minimal"))
                        (libpath   (string-append glibc "/lib:" gcc:lib "/lib:"
-                                                 zlib "/lib")))
+                                                 zlib "/lib"))
+                       (dtlv      (string-append bin "/dtlv")))
                   (mkdir-p bin) (mkdir-p share)
                   (copy-file source jarfile)
                   (when native-src
@@ -101,24 +105,20 @@ native binary."
                     (invoke #$(file-append unzip "/bin/unzip") "-q" native-src)
                     (copy-file "dtlv" native)
                     (chmod native #o555))
-                  (call-with-output-file (string-append bin "/dtlv")
-                    (lambda (p)
-                      (format p "#!~a/bin/sh~%set -eu~%" bash)
-                      (format p "JAR=\"~a\"~%NATIVE=\"~a\"~%" jarfile native)
-                      (format p "run_jar() {~%  exec \"~a/bin/java\" \\~%" jdk)
-                      (format p "    --add-opens=java.base/java.nio=ALL-UNNAMED \\~%")
-                      (format p "    --add-opens=java.base/sun.nio.ch=ALL-UNNAMED \\~%")
-                      (format p "    -jar \"$JAR\" \"$@\"~%}~%")
-                      (format p "run_native() {~%  exec \"~a/lib/~a\" \\~%"
-                              glibc #$loader)
-                      (format p "    --library-path \"~a\" \\~%" libpath)
-                      (format p "    --argv0 dtlv \"$NATIVE\" \"$@\"~%}~%")
-                      (format p "native_ok() { ~a; }~%" #$native-check)
-                      (format p "if [ -n \"${DATALEVIN_USE_JVM:-}\" ]; then run_jar \"$@\"; fi~%")
-                      (format p "if [ \"${1:-}\" = serv ]; then run_jar \"$@\"; fi~%")
-                      (format p "if [ -x \"$NATIVE\" ] && native_ok; then run_native \"$@\"; fi~%")
-                      (format p "run_jar \"$@\"~%")))
-                  (chmod (string-append bin "/dtlv") #o555)))))))
+                  ;; Install the dtlv wrapper from its own shell file, then patch
+                  ;; the store paths into it.  The wrapper logic lives in
+                  ;; dtlv-wrapper.sh, not here.  See docs/adr/0019.
+                  (copy-file #$%dtlv-wrapper dtlv)
+                  (make-file-writable dtlv)
+                  (substitute* dtlv
+                    (("@BASH@") bash)
+                    (("@JAR@") jarfile)
+                    (("@NATIVE@") native)
+                    (("@JDK@") jdk)
+                    (("@GLIBC@") glibc)
+                    (("@LOADER@") #$loader)
+                    (("@LIBPATH@") libpath))
+                  (chmod dtlv #o555)))))))
       (inputs
        (list glibc `(,gcc "lib") zlib openjdk21 bash-minimal))
       (native-inputs (list unzip))

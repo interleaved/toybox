@@ -30,13 +30,22 @@
                    "https://www.anthropic.com/legal/commercial-terms"
                    "Proprietary.  A user accepts Anthropic's commercial terms."))
 
+;; Package source files, in a subdirectory beside this module, found on the module
+;; load path so they resolve under both -L modules and guix pull.  See docs/adr/0019.
+(define (package-file name)
+  (local-file (search-path %load-path
+                           (string-append "interleaved/packages/claude-code/"
+                                          name))))
+
+(define %claude-wrapper (package-file "claude-wrapper.sh"))
+
 (define-public claude-code
   (package
     (name "claude-code")
     ;; Keep the version an inline literal.  guix refresh -u rewrites it in place,
     ;; and update-package-source only edits inside the package form, so a define
     ;; variable outside this form would be unreachable.  See docs/adr/0016.
-    (version "2.1.353")
+    (version "2.1.357")
     (source
      (origin
        (method url-fetch)
@@ -47,7 +56,7 @@
                            version "/linux-x64/claude.zst"))
        (file-name (string-append "claude-code-" version ".zst"))
        (sha256
-        (base32 "1chvavxc86zwpkdvxycq4awsf69hiygvp8inihhpaa1nrfnarhwm"))))
+        (base32 "1pyj6a010jwdp42ilh57aq3bxvsslcb09yvxx2r4b34rjws626y8"))))
     (build-system gnu-build-system)
     (supported-systems '("x86_64-linux"))
     (inputs
@@ -100,31 +109,24 @@
                             ":"))
                      ;; The binary opens libasound at runtime, so the wrapper adds
                      ;; it to LD_LIBRARY_PATH.
-                     (ldpath (string-append (assoc-ref inputs "alsa-lib") "/lib")))
+                     (ldpath (string-append (assoc-ref inputs "alsa-lib") "/lib"))
+                     (claude (string-append bin "/claude")))
                 (install-file "claude" libexec)
                 (chmod real #o555)
                 (mkdir-p bin)
-                ;; The wrapper sets the runtime environment, following the nixpkgs
-                ;; package.  DISABLE_AUTOUPDATER stops the binary overwriting the
-                ;; read-only store.  DISABLE_INSTALLATION_CHECKS skips the
-                ;; installer's own checks.  USE_BUILTIN_RIPGREP=0 sends the tool to
-                ;; Guix ripgrep on PATH.  CLAUDE_CODE_CERT_STORE defaults to the
-                ;; system trust store, and a caller can override it.  The wrapper
-                ;; prepends its own tools to PATH and keeps the caller's PATH, so
-                ;; the user's own git still resolves.
-                (call-with-output-file (string-append bin "/claude")
-                  (lambda (port)
-                    (format port "#!~a
-export DISABLE_AUTOUPDATER=1
-export DISABLE_INSTALLATION_CHECKS=1
-export USE_BUILTIN_RIPGREP=0
-export CLAUDE_CODE_CERT_STORE=\"${CLAUDE_CODE_CERT_STORE:-system}\"
-export PATH=\"~a${PATH:+:}$PATH\"
-export LD_LIBRARY_PATH=\"~a${LD_LIBRARY_PATH:+:}$LD_LIBRARY_PATH\"
-exec \"~a\" --library-path \"~a/lib\" --argv0 claude \"~a\" \"$@\"
-"
-                            bash path ldpath loader glibc real)))
-                (chmod (string-append bin "/claude") #o555)))))))
+                ;; Install the claude wrapper from its own shell file, then patch
+                ;; the store paths into it.  The wrapper logic and its notes live in
+                ;; claude-wrapper.sh, not here.  See docs/adr/0019.
+                (copy-file #$%claude-wrapper claude)
+                (make-file-writable claude)
+                (substitute* claude
+                  (("@BASH@") bash)
+                  (("@PATH@") path)
+                  (("@LDPATH@") ldpath)
+                  (("@LOADER@") loader)
+                  (("@GLIBC@") glibc)
+                  (("@REAL@") real))
+                (chmod claude #o555)))))))
     (synopsis "Agentic command line tool for software engineering with Claude")
     (description
      "Claude Code is Anthropic's command line tool for agentic coding.  It reads
