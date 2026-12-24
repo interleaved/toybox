@@ -18,7 +18,7 @@
 ;; the extension host as jars, which a JVM runs, so the package carries openjdk and
 ;; points MANGO_JAVA and MANGO_HOST_DIR into the store.  See .scratch/mango/issues/02.
 
-(define %version "1.8.1")
+(define %version "1.8.2")
 
 ;; Each supported system maps to its release asset arch and its sha256.  The asset
 ;; name carries the arch as the Guix system arch itself, so the suffix is x86_64 or
@@ -26,8 +26,8 @@
 ;; refresh-ready.  The origin reads (%current-system), the build host's system, so
 ;; each arch is built natively, not cross-emulated.
 (define %releases
-  '(("x86_64-linux"  "x86_64"  "02dkc8vm3642sdj0scl44wdq4lk4xi73rlxx1gx9939s91qasl8k")
-    ("aarch64-linux" "aarch64" "1s4d6zclv79w2mh08cxc6zfl8md58hcfhx1zszy4sbr6jdc3fbyp")))
+  '(("x86_64-linux"  "x86_64"  "0sxlkl72rjfyd53slg6z6xqhxlvvckv7h023clkdzg2z95s8ahv9")
+    ("aarch64-linux" "aarch64" "19hpn6n6961qwls96ipp0xbsc62zmj8xayh8fk5x9cv2rsfg28cf")))
 
 ;; Return the (system arch hash) row for SYSTEM, or the first row as a well-formed
 ;; default on an unsupported system.  supported-systems gates the real build, so
