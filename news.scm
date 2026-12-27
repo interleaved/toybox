@@ -6,6 +6,14 @@
 (channel-news
   (version 0)
 
+  (entry (commit "652b06456e8c0fb8874145620f96e3b3c400ce9d")
+    (title (en "Romhacks join the channel"))
+    (body (en "Curated ROM hacks are now in the channel. Each ships only its BPS
+patches and a metadata record, never a ROM, so you apply a patch to a ROM you
+already own. The flips package in the channel applies them. Run guix pull, then
+guix search romhack to list the hacks, then guix install the one you want. More
+to come.")))
+
   (entry (commit "45b8828c3ba3f3a7a1005a4ab718ab30f3d378d3")
     (title (en "Flips joins the channel"))
     (body (en "The flips package is now in the channel. Flips (Floating IPS)
