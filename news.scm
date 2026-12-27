@@ -6,6 +6,15 @@
 (channel-news
   (version 0)
 
+  (entry (commit "45b8828c3ba3f3a7a1005a4ab718ab30f3d378d3")
+    (title (en "Flips joins the channel"))
+    (body (en "The flips package is now in the channel. Flips (Floating IPS)
+creates and applies IPS and BPS patches, the format romhacks ship. The channel
+builds it from source in two variants: flips is the command-line program, and
+flips-gtk adds the GTK graphical program. Both install the same flips command, so
+you pick one. It builds for x86_64. Run guix pull, then guix install flips, and
+start it with the flips command.")))
+
   (entry (commit "9c45498d78152ecd2cedbdbcb185e2a046ea9cdf")
     (title (en "Mango joins the channel"))
     (body (en "The mango package is now in the channel. Mango is a self-hosted
