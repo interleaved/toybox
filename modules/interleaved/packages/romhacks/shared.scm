@@ -31,20 +31,32 @@
   `((name ,name)
     (version ,version)
     (patches
-     ,(map (lambda (p)
-             `((output ,(assq-ref p 'output))
-               (base ,(assq-ref p 'base))
-               (source-crc32 ,(assq-ref p 'source-crc32))
-               (type ,(assq-ref p 'type))
-               ,@(let ((f (assq-ref p 'file)))
+     ,(map (lambda (e)
+             `((output ,(assq-ref e 'output))
+               (base ,(assq-ref e 'base))
+               (source-crc32 ,(assq-ref e 'source-crc32))
+               (type ,(assq-ref e 'type))
+               ,@(let ((f (assq-ref e 'file)))
                    (if f `((file ,f)) '()))))
-           patches))))
+           (romhack-property-entries patches)))))
 
 ;; A romhack's description reads the same for every hack, so make-romhack shares it.
 (define %romhack-description
   "This package installs a curated ROM patch set and a metadata record under
 @file{share/romhacks}.  It ships the patch files only, never a ROM.  The romhack
 build tool applies a patch at runtime against your own ROM, which you supply.")
+
+;; The patch entries for the package's romhack property, the record fields with no
+;; origin.  The romhack build tool reads this property to select the hacks a user
+;; can apply, without a build.  See docs/adr/0023.
+(define (romhack-property-entries patches)
+  (map (lambda (p)
+         `((output . ,(assq-ref p 'output))
+           (base . ,(assq-ref p 'base))
+           (source-crc32 . ,(assq-ref p 'source-crc32))
+           (type . ,(assq-ref p 'type))
+           (file . ,(assq-ref p 'file))))
+       patches))
 
 ;; The constructor body, a plain function.  LOCATION is the source properties of the
 ;; hack's define-public, so the package's location is its own module file, not this
@@ -57,6 +69,7 @@ build tool applies a patch at runtime against your own ROM, which you supply.")
     (version version)
     (source #f)
     (location (and=> location source-properties->location))
+    (properties (list (cons 'romhack (romhack-property-entries patches))))
     (build-system trivial-build-system)
     (arguments
      (list
