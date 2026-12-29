@@ -143,6 +143,16 @@ Apply the home configuration:
 guix home reconfigure ~/guix-home-config.scm
 ```
 
+## Manuals
+
+Some tools in the channel ship a manual.
+
+- [Romhack build](manual/romhack-build.md): how to apply romhacks to your ROMs,
+  on the command line and through the home service.
+
+The `github-runner` package ships its manual as man and info pages. Read them with
+`man github-runner-config` and `info github-runner`.
+
 ## Build status
 
 The pipeline builds and signs the channel, then publishes a status page.
