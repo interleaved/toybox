@@ -30,6 +30,12 @@ The tool scans SOURCE and applies every romhack it can. It writes each patched R
 to TARGET. A rerun with no change does nothing. To force a full rescan, add
 `--rescan`.
 
+## Zipped ROMs
+
+SOURCE can hold a ROM inside a zip file. The tool reads each zip, finds the ROM
+entries, and patches a matching entry with no manual unzip. A ROM from a database
+often arrives this way, so you can leave the zip in place.
+
 ## Run it automatically
 
 The home service runs the tool for you, on a timer and once at login. Add it to
