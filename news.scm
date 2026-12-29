@@ -6,6 +6,16 @@
 (channel-news
   (version 0)
 
+  (entry (commit "120d016f3394a4fa4dd3a4c6c67397595c6b21e5")
+    (title (en "A service applies your romhacks for you"))
+    (body (en "A Guix Home service now applies your romhacks with no manual step.
+Add home-romhack-build-service-type to your home configuration, set a SOURCE
+directory of your ROMs and a TARGET directory for the results, and the service
+patches every ROM it can on a timer and once at login. It reads ROMs inside zip
+files too, so you can leave a download zipped. The service runs as your user,
+under the guix you pulled, so run guix pull first. See the romhack-build manual
+for the fields and the setup.")))
+
   (entry (commit "652b06456e8c0fb8874145620f96e3b3c400ce9d")
     (title (en "Romhacks join the channel"))
     (body (en "Curated ROM hacks are now in the channel. Each ships only its BPS
