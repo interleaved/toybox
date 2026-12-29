@@ -94,7 +94,7 @@
              (gen (guix-generation))
              (fp (fingerprint-rows rows))
              (stamp (load-stamp target))
-             (force? (or rescan? (index-stale? target))))
+             (force? (or rescan? (stamp-outdated? stamp))))
         (if (and (not force?) (stamp-matches? stamp gen fp))
             (note "romhack-build: nothing changed, nothing to do~%")
             (begin

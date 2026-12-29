@@ -18,7 +18,7 @@
             match-plan recomp-not-ready-message output-file
             zip-file? zip-entries zip-entry-bytes
             state-dir save-index load-index save-stamp load-stamp
-            index-stale?))
+            stamp-outdated?))
 
 ;; ---- CRC32 ----
 
@@ -276,15 +276,32 @@
 
 ;; ---- stamp ----
 
-(define (make-stamp generation fingerprint)
-  `((generation . ,generation) (fingerprint . ,fingerprint)))
+;; The on-disk state format version.  It marks the index encoding, which gained
+;; the zip ROM source in version 2.  The stamp carries it, not the index, so the
+;; no-op path reads only the small stamp and never parses the index.  An older or
+;; absent version fails stamp-matches?, so an upgrade rehashes a zipped SOURCE once.
+(define state-format-version 2)
 
-;; True when STAMP records the same guix generation and the same SOURCE
-;; fingerprint, so a rerun does nothing and skips enumerating packages.
+(define (make-stamp generation fingerprint)
+  `((version . ,state-format-version)
+    (generation . ,generation)
+    (fingerprint . ,fingerprint)))
+
+;; True when STAMP records the current state format, the same guix generation, and
+;; the same SOURCE fingerprint, so a rerun does nothing and skips the index.  An
+;; older or absent version fails here, which forces one rehash after an upgrade.
 (define (stamp-matches? stamp generation fingerprint)
   (and (pair? stamp)
+       (equal? (assq-ref stamp 'version) state-format-version)
        (equal? (assq-ref stamp 'generation) generation)
        (equal? (assq-ref stamp 'fingerprint) fingerprint)))
+
+;; True when STAMP predates the current state format, so the run must rehash the
+;; index even when the fingerprint is unchanged.  An absent stamp is not outdated,
+;; because a fresh TARGET rebuilds on its own.
+(define (stamp-outdated? stamp)
+  (and (pair? stamp)
+       (not (equal? (assq-ref stamp 'version) state-format-version))))
 
 ;; ---- matching ----
 
@@ -327,22 +344,15 @@
     (mkdir-p (dirname dir))
     (mkdir dir)))
 
-;; The on-disk index format version.  An older saved index forces one rehash, so
-;; an upgrade re-indexes a zipped SOURCE once on its own.  Version 2 adds the zip
-;; ROM source.  A saved index with no version predates the field and reads as 1.
-(define index-format-version 2)
-
-;; Write the SOURCE index under TARGET, with the fingerprint it belongs to and the
-;; current format version.
+;; Write the SOURCE index under TARGET, with the fingerprint it belongs to.  The
+;; format version lives in the stamp, not here, so the no-op path never parses
+;; this file.
 (define (save-index target fingerprint index)
   (let ((dir (state-dir target)))
     (mkdir-p dir)
     (call-with-output-file (string-append dir "/index.scm")
       (lambda (p)
-        (write `((version . ,index-format-version)
-                 (fingerprint . ,fingerprint)
-                 (entries . ,index))
-               p)
+        (write `((fingerprint . ,fingerprint) (entries . ,index)) p)
         (newline p)))))
 
 ;; Read the saved SOURCE index under TARGET.  It returns two values, the saved
@@ -353,17 +363,6 @@
         (let ((data (call-with-input-file f read)))
           (values (assq-ref data 'fingerprint) (assq-ref data 'entries)))
         (values #f #f))))
-
-;; The format version of the saved index under TARGET, or #f when none is saved.
-(define (saved-index-version target)
-  (let ((f (string-append (state-dir target) "/index.scm")))
-    (and (file-exists? f)
-         (or (assq-ref (call-with-input-file f read) 'version) 1))))
-
-;; True when a saved index predates the current format, so the run must rehash it.
-(define (index-stale? target)
-  (let ((v (saved-index-version target)))
-    (and v (< v index-format-version) #t)))
 
 ;; Write the stamp under TARGET.
 (define (save-stamp target generation fingerprint)
