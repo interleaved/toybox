@@ -149,6 +149,8 @@ Some tools in the channel ship a manual.
 
 - [Romhack build](manual/romhack-build.md): how to apply romhacks to your ROMs,
   on the command line and through the home service.
+- [VictoriaLogs](manual/victoria-logs.md): run the self-hosted log database as a
+  system service, with an optional vmauth gate.
 
 The `github-runner` package ships its manual as man and info pages. Read them with
 `man github-runner-config` and `info github-runner`.
