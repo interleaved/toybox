@@ -109,3 +109,45 @@ A credential never goes in your system configuration. The built-in Basic Auth
 reads its password from the file at `basic-auth-password-file`. vmauth reads its
 credentials from the file at `auth-config`. Both files live on the host, so the
 password never enters the world-readable store.
+
+## Keep passwords out of the vmauth config
+
+The vmauth configuration file holds one password per user. You can keep the
+password out of that file too. Write an environment reference in place of it.
+Supply the value from a separate host file.
+
+In the vmauth configuration file, write `%{NAME}` in place of each password.
+
+```yaml
+users:
+  - username: "alice"
+    password: "%{VMAUTH_ALICE}"
+    url_map:
+      - src_paths: ["/select/.*"]
+        url_prefix: "http://127.0.0.1:9428/"
+```
+
+Set the `environment-file` field to a host file of `KEY=VALUE` lines. The service
+reads that file at start and adds the lines to the vmauth environment. vmauth then
+expands each `%{NAME}` from that environment.
+
+```scheme
+(vmauth-configuration
+ (auth-config "/etc/victoria-logs/vmauth.yml")
+ (environment-file "/etc/victoria-logs/vmauth.env"))
+```
+
+```
+# /etc/victoria-logs/vmauth.env  (chmod 640, root:vmauth)
+VMAUTH_ALICE=...
+VMAUTH_CI_INGEST=...
+```
+
+The password now lives only in the environment file. You can hand that file to a
+secrets tool that writes it at system activation, so no cleartext sits in your
+repository. At shepherd configuration load, the service reads the file. So a changed password
+needs a reconfigure or a shepherd reload.
+
+vmauth also offers client-certificate auth (mTLS), which stores no password at
+all. That feature needs the enterprise vmauth build, so it is not available in
+this channel's open-source build.

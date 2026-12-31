@@ -39,6 +39,7 @@
             vmauth-configuration-auth-config
             vmauth-configuration-listen-address
             vmauth-configuration-extra-options
+            vmauth-configuration-environment-file
             vmauth-configuration-user
             vmauth-configuration-group
             victoria-logs-flags
@@ -57,6 +58,11 @@
   ;; The front-door listen address.  vmauth's own default is :8427.
   (listen-address vmauth-configuration-listen-address (default ":8427"))
   (extra-options vmauth-configuration-extra-options (default '()))
+  ;; A host file of KEY=VALUE lines.  The service reads it at start and adds the
+  ;; lines to the vmauth process environment.  vmauth expands a %{KEY} reference
+  ;; in its auth config from this environment, so a password stays out of the auth
+  ;; config and out of the store.  #f adds nothing.
+  (environment-file vmauth-configuration-environment-file (default #f))
   (user         vmauth-configuration-user         (default "vmauth"))
   (group        vmauth-configuration-group        (default "vmauth")))
 
@@ -114,6 +120,24 @@
              #:log-file "/var/log/victoria-logs.log"))
    (stop #~(make-kill-destructor))))
 
+;; The process environment for a service.  With no ENVIRONMENT-FILE the process
+;; inherits the shepherd environment.  With one, the service reads it at start, as
+;; root before the fork, and adds each KEY=VALUE line.  A blank line and a line
+;; that starts with "#" are skipped, and a line needs a "=" to count.  The read
+;; happens at shepherd config load, so an edit needs a reconfigure or a reload.
+(define (environment-gexp environment-file)
+  (if environment-file
+      #~(append (environ)
+                (filter (lambda (line)
+                          (and (positive? (string-length line))
+                               (not (char=? #\# (string-ref line 0)))
+                               (string-index line #\=)))
+                        (string-split
+                         (call-with-input-file #$environment-file
+                           (@ (ice-9 textual-ports) get-string-all))
+                         #\newline)))
+      #~(environ)))
+
 (define (vmauth-shepherd-service vmc)
   (shepherd-service
    (provision '(vmauth))
@@ -124,6 +148,8 @@
                    #$@(vmauth-flags vmc))
              #:user #$(vmauth-configuration-user vmc)
              #:group #$(vmauth-configuration-group vmc)
+             #:environment-variables
+             #$(environment-gexp (vmauth-configuration-environment-file vmc))
              #:log-file "/var/log/vmauth.log"))
    (stop #~(make-kill-destructor))))
 
